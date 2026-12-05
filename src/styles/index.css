@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * { @apply border-slate-200; }
+  body { @apply m-0 bg-brand-surface font-sans text-brand-navy antialiased; }
+  button, input { font: inherit; }
+}
+
+@layer components {
+  .input { @apply w-full rounded-lg border border-slate-200 bg-white py-3 text-sm text-brand-navy outline-none transition placeholder:text-slate-400 focus:border-brand-orange focus:ring-4 focus:ring-orange-100; }
+  .sidebar-link { @apply mb-1 flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-slate-400 transition hover:bg-white/10 hover:text-white; }
+  .sidebar-link.active { @apply bg-brand-orange text-white shadow-lg shadow-orange-950/20; }
+  .primary-button { @apply inline-flex items-center justify-center gap-2 rounded-lg bg-brand-orange px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-600; }
+  .secondary-button { @apply rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-brand-navy transition hover:bg-slate-50; }
+  .icon-button { @apply rounded-lg p-2 text-brand-slate transition hover:bg-slate-100 hover:text-brand-navy; }
+  .section-heading { @apply border-b border-slate-200 pb-2 text-base font-bold text-brand-navy; }
+}
+.contract-document { font-family: Arial, sans-serif !important; }
+.contract-document .contract-color-row {
+  box-sizing: border-box;
+  display: block;
+  min-height: 28px;
+  padding: 5px 10px;
+  line-height: 18px;
+  font-size: 12px;
+  letter-spacing: normal;
+  text-align: center;
+  white-space: normal;
+}
+.contract-document .contract-banner { display: flex; align-items: center; gap: 12px; min-height: 34px; }
+.contract-document td { vertical-align: middle; overflow-wrap: anywhere; }
+@media print {
+  @page { size: A4 landscape; margin: 4mm; }
+  body * { visibility: hidden; }
+  .contract-print-host, .contract-print-host * { visibility: visible; }
+  .contract-print-host { position: absolute !important; left: 0 !important; top: 0 !important; width: 289mm !important; }
+  .contract-page { break-after: page; box-shadow: none; }
+  .contract-page:last-child { break-after: auto; }
+}
+
+.contract-document .contract-field-row {
+  direction: rtl;
+  justify-content: flex-start;
+  align-items: baseline;
+  gap: 8px;
+  text-align: right;
+  height: auto;
+  min-height: 24px;
+}
+.contract-document .contract-field-row > :first-child { flex-shrink: 0; }
+.contract-document .contract-field-row > :last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
+}
+.contract-document .contract-field-row > .font-mono { direction: ltr; }
+
+@media print {
+  body:has(.qr-generator) .qr-print-host,
+  body:has(.qr-generator) .qr-print-host * { visibility: visible; }
+  body:has(.qr-generator) .qr-print-host {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10pt;
+  }
+  body:has(.qr-generator) .qr-card { break-inside: avoid; }
+  body:has(.qr-generator) .qr-card img { width: 28mm; }
+  body:has(.qr-generator) .qr-print-host th,
+  body:has(.qr-generator) .qr-print-host td { padding: 2mm; }
+  body:has(.qr-generator) .qr-print-host th:last-child,
+  body:has(.qr-generator) .qr-actions { display: none; }
+}

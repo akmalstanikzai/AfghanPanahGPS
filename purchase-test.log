@@ -1,0 +1,14 @@
+✔ device and SIM purchases atomically add linked stock without duplicating historical entries (5559.5246ms)
+✔ device identifier and costs (3.2046ms)
+✔ invalid vendor, prices, quantity and date rejected (0.956ms)
+✔ other has no vendor requirement (3.2965ms)
+✔ localized imports and duplicate identifiers (9.871ms)
+✔ devices require quantity one and SIM requires provider and whole quantity (1.0628ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5859.9929

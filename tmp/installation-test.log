@@ -1,0 +1,10 @@
+✔ holder stock decreases once per installation, not renewal or inactive version (1.5731ms)
+✔ installation stock enforcement and renewals in PostgreSQL (4561.5849ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5365.9764

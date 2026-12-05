@@ -1,0 +1,11 @@
+✔ saved report updates keep one row and cannot update another account (4648.7864ms)
+✔ all column corrections create a separate revision without changing source (2.1291ms)
+✔ invalid and duplicated row numbers are rejected (1.9855ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5721.0004

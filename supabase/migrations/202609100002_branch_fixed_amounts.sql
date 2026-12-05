@@ -1,0 +1,11 @@
+begin;
+alter table public.branches add column if not exists install_one_year_amount numeric(14,2) check (install_one_year_amount >= 0);
+alter table public.branches alter column install_one_year_percentage set default 0;
+alter table public.branches add column if not exists install_six_month_amount numeric(14,2) check (install_six_month_amount >= 0);
+alter table public.branches alter column install_six_month_percentage set default 0;
+alter table public.branches add column if not exists update_one_year_amount numeric(14,2) check (update_one_year_amount >= 0);
+alter table public.branches alter column update_one_year_percentage set default 0;
+alter table public.branches add column if not exists update_six_month_amount numeric(14,2) check (update_six_month_amount >= 0);
+alter table public.branches alter column update_six_month_percentage set default 0;
+notify pgrst, 'reload schema';
+commit;

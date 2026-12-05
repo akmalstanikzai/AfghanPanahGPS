@@ -1,0 +1,5 @@
+-- This project keeps its executable Supabase migration here:
+-- supabase/migrations/202609050001_initial_gps_management.sql
+--
+-- In the Supabase Dashboard SQL Editor, paste and run the contents of that file.
+-- Do not run this note by itself.

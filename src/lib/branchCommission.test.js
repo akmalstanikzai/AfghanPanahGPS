@@ -1,0 +1,9 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {branchCommission} from './branchCommission.js'
+import {financeBalances} from '../features/finance/financeLedger.js'
+const branch={install_one_year_amount:1200,install_six_month_amount:700,update_one_year_amount:500,update_six_month_amount:300}
+test('fixed commission selects all four rates independently of price and discount',()=>{for(const [op,term,expected] of [['installation',12,1200],['installation',6,700],['update',12,500],['update',6,300]])for(const price of [5000,10000])assert.equal(branchCommission(branch,{contract_operation:op,contract_term_months:term,discount_amount:400,contract_data:{total_amount_number:price}}),expected)})
+test('inactive contracts earn nothing; existing percentage settings are not reinterpreted as cash',()=>{assert.equal(branchCommission(branch,{finance_active:false}),0);assert.equal(branchCommission({install_one_year_percentage:20},{contract_operation:'installation',contract_term_months:12,contract_data:{total_amount_number:5000}}),1000)})
+test('the duration entered in the contract selects the matching branch commission',()=>{assert.equal(branchCommission(branch,{contract_operation:'installation',contract_term_months:12,contract_data:{service_months:6,total_amount_number:5400}}),700)})
+test('technician card ledger excludes company and branch debts and retains partial payments',()=>{const base={technician_id:'t',contract_data:{total_amount_number:5000}};const groups=financeBalances([{...base,id:'a'},{...base,id:'b',payment_responsibility:'company'},{...base,id:'c',branch_id:'branch'}],[{record_type:'collection',contract_id:'a',amount:1200}],[],[{id:'t'}]);const group=groups.find(g=>g.ownerType==='technician');assert.equal(group.total,5000);assert.equal(group.received,1200);assert.equal(group.remaining,3800)})

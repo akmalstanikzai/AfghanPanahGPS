@@ -1,0 +1,17 @@
+export const contractPlate = contract => String(contract?.contract_data?.plate_number ?? '')
+export const financeContractLabel = contract => [contract?.contract_number, contractPlate(contract)].filter(Boolean).join(' · ')
+const normalize = value => String(value ?? '').normalize('NFKC').toLowerCase()
+  .replace(/[۰-۹]/g, digit => '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit))
+  .replace(/[٠-٩]/g, digit => '٠١٢٣٤٥٦٧٨٩'.indexOf(digit))
+  .replace(/ي/g, 'ی').replace(/ك/g, 'ک')
+  .replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '')
+  .replace(/[\u064b-\u065f\u0670]/g, '')
+  .replace(/[‐‑‒–—−]/g, '-').replace(/\s+/g, ' ').trim()
+export const matchesFinanceSearch = (query, ...values) => {
+  const terms = normalize(query).split(/\s+/).filter(Boolean)
+  const fields = values.filter(value => value != null).map(normalize)
+  const compact = value => value.replace(/[\s-]/g, '')
+  return terms.every(term => fields.some(field => field.includes(term) || compact(field).includes(compact(term))))
+}
+export const matchesContractSearch = (query, contract, name) => matchesFinanceSearch(query, contract?.contract_number, contractPlate(contract), name)
+export const matchesFinanceRecord = (query, record, employeeName) => matchesFinanceSearch(query, record.contracts?.contract_number, contractPlate(record.contracts), employeeName, record.branches?.branch_name, record.technicians?.full_name, record.note)

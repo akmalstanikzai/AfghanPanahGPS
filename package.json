@@ -1,0 +1,39 @@
+{
+  "name": "gps-management-system",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test:finance": "node --test src/features/finance/financeLedger.test.js src/lib/contractFinance.test.js scripts/company-payments-db.test.mjs scripts/contract-document.test.mjs scripts/contract-numbering.test.mjs",
+    "test:staff": "node --test src/lib/staffSpreadsheet.test.js scripts/staff-status-db.test.mjs scripts/staff-selector.test.mjs",
+    "test:records": "node --test src/lib/recordsSpreadsheet.test.js",
+    "test": "node --test --test-concurrency=1 scripts/*.test.mjs src/lib/*.test.js src/features/finance/*.test.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "exceljs": "^4.4.0",
+    "html2pdf.js": "^0.14.0",
+    "lucide-react": "^0.468.0",
+    "pdf-lib": "^1.17.1",
+    "qrcode": "1.5.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.8",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.16",
+    "vite": "^6.0.5"
+  },
+  "overrides": {
+    "exceljs": {
+      "uuid": "11.1.1"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {changeAccount,recoveryUrl} from './accountSecurity.js'
+const user={id:'owner',email:'old@example.test'}
+function mock({wrong=false,id='owner',updateError=null}={}){const calls=[];return {calls,async signInWithPassword(value){calls.push(['verify',value]);return {data:{user:{id}},error:wrong?new Error('Incorrect password'):null}},async updateUser(...args){calls.push(['update',...args]);return {error:updateError}}}}
+test('incorrect current password cannot change email or password',async()=>{for(const change of [{email:'new@example.test'},{password:'newpassword'}]){const auth=mock({wrong:true});await assert.rejects(changeAccount(auth,{user,current:'bad',...change}));assert.equal(auth.calls.length,1)}})
+test('verified email change preserves user and requests confirmation redirect',async()=>{const auth=mock();await changeAccount(auth,{user,current:'correct',email:' new@example.test ',redirectTo:'https://example.test/'});assert.deepEqual(auth.calls[1],['update',{email:'new@example.test'},{emailRedirectTo:'https://example.test/'}])})
+test('valid recovery changes password without asking forgotten password',async()=>{const auth=mock();await changeAccount(auth,{user,recovery:true,password:'newpassword'});assert.equal(auth.calls.length,1);assert.deepEqual(auth.calls[0][1],{password:'newpassword'})})
+test('missing session, wrong account, and weak passwords cannot update',async()=>{for(const options of [{user:null,recovery:true},{user,current:'correct'},{user,recovery:true,password:'short'}]){const auth=mock({id:'someone-else'});await assert.rejects(changeAccount(auth,{password:'newpassword',...options}));assert.ok(!auth.calls.some(c=>c[0]==='update'))}})
+test('update failures propagate and recovery URL excludes old credentials',async()=>{const auth=mock({updateError:new Error('Expired')});await assert.rejects(changeAccount(auth,{user,recovery:true,password:'newpassword'}),/Expired/);assert.equal(recoveryUrl({origin:'https://example.test',pathname:'/',hash:'#access_token=secret',search:'?old=1'}),'https://example.test/?auth=recovery')})

@@ -1,0 +1,20 @@
+
+> gps-management-system@0.1.0 build
+> vite build
+
+vite v6.4.3 building for production...
+transforming...
+✓ 1885 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                  0.48 kB │ gzip:   0.31 kB
+dist/assets/afghan-panah-brand-DRkFvcgD.png     61.46 kB
+dist/assets/index-Ctkajj-Y.css                  34.46 kB │ gzip:   6.75 kB
+dist/assets/exceljs.min-DR6shFA2.js            940.19 kB │ gzip: 271.33 kB
+dist/assets/index-CzwVhU2d.js                1,751.73 kB │ gzip: 560.95 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 28.49s
