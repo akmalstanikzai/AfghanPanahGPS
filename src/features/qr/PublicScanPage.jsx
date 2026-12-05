@@ -54,7 +54,7 @@ export function VerificationView({ number, valid = true, language = 'fa', setLan
       <header className="verification-header">
         <div className="verification-logo"><Brand /></div>
         <h1>{q.brand}</h1><p>{q.brandSubtitle}</p>
-        <div className="verification-official"><ShieldCheck size={20} aria-hidden="true"/><span>{q.verification}</span></div>{hasVerificationValue(d?.provider_address) && <p className="verification-office"><MapPin size={17} aria-hidden="true"/><span>{d.provider_address}</span></p>}
+        <div className="verification-official"><ShieldCheck size={20} aria-hidden="true"/><span>{q.verification}</span></div><address className="verification-office" aria-label={q.officeAddress}><MapPin size={18} aria-hidden="true"/><span>{q.officeAddressValue}</span></address>
       </header>
       {!valid ? <Message title={q.invalid} text={q.invalidHelp}/> : result.loading && !d ? <div className="verification-message" role="status">{q.loading}</div> : result.error ? <div role="alert" className="verification-message"><p>{q.error}</p><button className="primary-button mt-5 min-h-11" type="button" onClick={retry}>{q.retry}</button></div> : !d ? <Message title={q.empty} text={q.emptyHelp} number={number} label={q.sticker}/> : <>
         <section className={`verification-summary verification-summary--${state}`} aria-label={q.status}>

@@ -1,4 +1,5 @@
 const labels = {
+  officeAddressValue: ['Khurshid Plaza, Silo Road, opposite the Kabul Transport Directorate.', 'خورشید پلازا، سرک سیلو، روبروی ریاست ترانسپورت کابل', 'خورشید پلازا، د سیلو سړک، د کابل د ترانسپورت ریاست ته مخامخ'],
   balance: ['Remaining balance', 'باقیداری', 'پاتې حساب'],
   settled: ['Settled', 'تسویه شده', 'تصفیه شوی'],
   afn: ['AFN', 'افغانی', 'افغانۍ'],
