@@ -10,7 +10,7 @@ const labels = {
   one: ['Generate 1 QR code', 'ایجاد ۱ کد QR', '۱ QR کوډ جوړ کړئ'],
   five: ['Generate 5 QR codes', 'ایجاد ۵ کد QR', '۵ QR کوډونه جوړ کړئ'],
   intro: ['Generate and manage saved QR codes and technician assignments.', 'ایجاد و مدیریت کدهای QR و تخصیص به تخنیکران.', 'خوندي شوي QR کوډونه او تخنیکرانو ته سپارنې مدیریت کړئ.'],
-  help: ['All QR codes open sahil-gps.vercel.app, including codes generated locally.', 'تمام کدهای QR، حتی کدهای ایجادشده در سیستم محلی، sahil-gps.vercel.app را باز می‌کنند.', 'ټول QR کوډونه، حتی په محلي سیستم کې جوړ شوي کوډونه، sahil-gps.vercel.app پرانیزي.'],
+  help: ['All QR codes open verification.panahgps.com, including codes generated locally.', 'تمام کدهای QR، حتی کدهای ایجادشده در سیستم محلی، verification.panahgps.com را باز می‌کنند.', 'ټول QR کوډونه، حتی په محلي سیستم کې جوړ شوي کوډونه، verification.panahgps.com پرانیزي.'],
   assigned: ['Assigned', 'تخصیص‌شده', 'سپارل شوی'],
   unassigned: ['Unassigned', 'تخصیص‌نشده', 'نه دی سپارل شوی'],
   status: ['Status', 'وضعیت', 'حالت'],

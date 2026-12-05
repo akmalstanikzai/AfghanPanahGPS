@@ -1,4 +1,4 @@
-export const QR_PUBLIC_ORIGIN = 'https://sahil-gps.vercel.app'
+export const QR_PUBLIC_ORIGIN = 'https://verification.panahgps.com'
 export const QR_NUMBER_PATTERN = /^[1-9]\d{7}$/
 
 export function publicQrUrl(number) {

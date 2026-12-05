@@ -27,7 +27,7 @@ test('QR contract attachment validates stock and ownership, follows renewals, an
     const qr = await code('12345678'), wrongQr = await code('23456789')
     const held = (await db.query('insert into technician_qr_assignments(qr_code_id,technician_id) values($1,$2) returning id',[qr,tech])).rows[0].id
     await db.query('insert into technician_qr_assignments(qr_code_id,technician_id) values($1,$2)',[wrongQr,secondTech])
-    const data = {contract_type:'new',imei:'001',sim_number:'099',owner_name:'Owner Name',owner_phone:'0700000001',nid:'NID-123',owner_address:'Kabul',driver_name:'Driver Name',driver_phone:'0700000002',driver_route:'North',driver_terminal:'Terminal',company_name:'Company',company_owner:'Representative',company_phone:'0700000003',company_address:'Company address',plate_number:'ABC-123',plate_issue:'Kabul',vehicle_type:'Truck',vehicle_model:'2024',vehicle_color:'White',capacity:'20 tons',chassis_number:'CHASSIS',total_amount_number:'5400',secret_note:'PRIVATE-NOTE',provider_phone:'INTERNAL-PHONE'}
+    const data = {contract_type:'new',imei:'001',sim_number:'099',owner_name:'Owner Name',owner_phone:'0700000001',nid:'NID-123',owner_address:'Kabul',driver_name:'Driver Name',driver_phone:'0700000002',driver_route:'North',driver_terminal:'Terminal',company_name:'Company',company_owner:'Representative',company_phone:'0700000003',company_address:'Company address',plate_number:'ABC-123',plate_issue:'Kabul',vehicle_type:'Truck',vehicle_model:'2024',vehicle_color:'White',capacity:'20 tons',chassis_number:'CHASSIS',total_amount_number:'5400',secret_note:'PRIVATE-NOTE',provider_phone:'INTERNAL-PHONE',provider_address:'Sample office address'}
     const insert = (codeId=qr, parent=null, renewal=false) => db.query(`insert into contracts(technician_id,qr_code_id,parent_contract_id,starts_on,expires_on,contract_data) values($1,$2,$3,(now() at time zone 'Asia/Kabul')::date + $4::integer,(now() at time zone 'Asia/Kabul')::date + $5::integer,$6) returning *`,[tech,codeId,parent,renewal?20:-10,renewal?200:20,JSON.stringify({...data,...(renewal?{contract_type:'renewal',history_action:'renewal',driver_name:'Renewed Driver'}:{})})])
     await assert.rejects(insert(wrongQr),/QR_CONTRACT_ASSIGNEE/)
     const original = (await insert()).rows[0]
@@ -41,9 +41,11 @@ test('QR contract attachment validates stock and ownership, follows renewals, an
     assert.equal(publicData.status,'active');assert.equal(publicData.remaining_days,20)
     assert.equal(publicData.owner.name,'Owner Name');assert.equal(publicData.owner.nid,'NID-123')
     assert.equal(publicData.driver.route,'North');assert.equal(publicData.company.owner,'Representative');assert.equal(publicData.vehicle.chassis_number,'CHASSIS')
-    assert.deepEqual(Object.keys(publicData).sort(),['number','contract_number','starts_on','expires_on','as_of','status','remaining_days','days_until_start','owner','driver','company','vehicle'].sort())
+    assert.deepEqual(Object.keys(publicData).sort(),['number','contract_number','starts_on','expires_on','as_of','status','remaining_days','days_until_start','owner','driver','company','vehicle','device','remaining_balance','provider_address'].sort())
+    assert.equal(publicData.device.imei,'001');assert.equal(publicData.device.model,'M');assert.equal(publicData.device.sim_number,'099')
+    assert.equal(publicData.remaining_balance,5400);assert.equal(publicData.provider_address,'Sample office address')
     const serialized=JSON.stringify(publicData)
-    for(const forbidden of [owner,tech,original.id,'PRIVATE-NOTE','INTERNAL-PHONE','5400','imei','sim_number','contract_data'])assert.ok(!serialized.includes(forbidden),forbidden)
+    for(const forbidden of [owner,tech,original.id,'PRIVATE-NOTE','INTERNAL-PHONE','contract_data'])assert.ok(!serialized.includes(forbidden),forbidden)
     for(const invalid of ['00000000','123','12345678 OR 1=1','99999999','23456789'])assert.equal(await lookup(invalid),null)
     await assert.rejects(db.query('select * from qr_codes'),/permission denied/)
     await assert.rejects(db.query('select * from contracts'),/permission denied/)
