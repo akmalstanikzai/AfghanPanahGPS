@@ -1,3 +1,4 @@
+import { kabulToday } from '../../lib/contractNotifications'
 import { useRef, useState } from 'react'
 import { Printer, QrCode } from 'lucide-react'
 import { qrError, qrText } from '../../lib/qrText'
@@ -13,6 +14,16 @@ export default function QrCodesPage({ language = 'en' }) {
   const [notice, setNotice] = useState('')
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('all')
+  const [returning,setReturning]=useState(null)
+  const [returnDate,setReturnDate]=useState(kabulToday)
+  async function returnCode(event) {
+    event.preventDefault()
+    if(lock.current)return
+    lock.current=true;setBusy(true);setError('');setNotice('')
+    try {await inventory.returnCode(returning.assignment.id,returnDate);setReturning(null);setNotice(q.returnedSuccess)}
+    catch(failure){setError(qrError(failure,language))}
+    finally{lock.current=false;setBusy(false)}
+  }
   const [assigning, setAssigning] = useState(false)
   const lock = useRef(false)
   async function generate(count) {
@@ -30,7 +41,8 @@ export default function QrCodesPage({ language = 'en' }) {
     {(error || inventory.error) && <div role="alert" className="mb-4 rounded-lg bg-red-50 p-4 text-red-700">{error || qrError(inventory.error, language)}<button type="button" className="secondary-button ms-3" onClick={() => { setError(''); inventory.load() }}>{q.retry}</button></div>}
     {notice && <p role="status" className="mb-4 text-emerald-800">{notice}</p>}
     <div className="mb-4 flex flex-wrap items-center gap-3"><input type="search" className="input max-w-xs px-3" aria-label={q.search} placeholder={q.search} value={search} onChange={event => setSearch(event.target.value)} /><select className="input w-auto px-3" aria-label={q.status} value={status} onChange={event => setStatus(event.target.value)}><option value="all">{q.all} ({inventory.codes.length})</option><option value="unassigned">{q.unassigned} ({inventory.available.length})</option><option value="assigned">{q.assigned} ({inventory.codes.length - inventory.available.length})</option></select><button type="button" className="secondary-button" disabled={inventory.loading || busy} onClick={inventory.load}>{q.refresh}</button></div>
-    <QrCodesTable codes={codes} language={language} loading={inventory.loading} />
+    <QrCodesTable codes={codes} language={language} loading={inventory.loading} onReturn={busy ? undefined : code=>{setReturning(code);setReturnDate(kabulToday());setError('');setNotice('')}} />
+    {returning && <form onSubmit={returnCode} className="mt-4 rounded-xl border bg-slate-50 p-4"><p className="mb-3 font-bold">{q.return} · <bdi>{returning.number}</bdi></p><fieldset disabled={busy} className="flex flex-wrap items-end gap-3"><label className="text-sm font-semibold">{q.date}<input autoFocus required type="date" className="input mt-2 px-3" min={returning.assignment.assigned_on} max={kabulToday()} value={returnDate} onChange={event=>setReturnDate(event.target.value)}/></label><button className="primary-button min-h-11">{busy?q.loading:q.return}</button><button type="button" className="secondary-button min-h-11" onClick={()=>setReturning(null)}>{q.cancel}</button></fieldset></form>}
     {assigning && <QrAssignmentForm inventory={inventory} language={language} onClose={() => setAssigning(false)} onSaved={() => setNotice(q.assignedSuccess)} />}
   </section>
 }

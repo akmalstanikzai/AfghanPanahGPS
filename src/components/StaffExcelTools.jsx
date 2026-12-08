@@ -20,7 +20,7 @@ export default function StaffExcelTools({ kind, records, branches, t, reload, se
     try {
       const {error} = await supabase.from(kind === 'technician' ? 'technicians' : 'employees').insert(preview)
       if (error) throw error
-      setMessage(`${preview.length} ${t.staffImported}`); setPreview(null); await reload()
+      setMessage(`${preview.length} ${t.staffImported}`, 'success'); setPreview(null); await reload()
     } catch(error) { setMessage(error.message) }
     finally { lock.current=false; setBusy(false) }
   }

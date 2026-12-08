@@ -1,3 +1,5 @@
+import useFeedback from '../../lib/useFeedback'
+import Feedback from '../../components/Feedback'
 import { qrError } from '../../lib/qrText';
 import ContractQrField from '../qr/ContractQrField';
 import { withInventoryDevice } from '../../lib/contractDevice';
@@ -27,7 +29,7 @@ export default function ContractManager({ language = 'en', initialRenewalContrac
   const [records, setRecords] = useState([]), [query, setQuery] = useState('');
   const [references, setReferences] = useState({ owners: [], technicians: [], companies: [], branches: [] });
   const [contract, setContract] = useState(blank), [mode, setMode] = useState('new'), [parent, setParent] = useState(null);
-  const [loading, setLoading] = useState(true), [saving, setSaving] = useState(false), [notice, setNotice] = useState('');
+  const [loading, setLoading] = useState(true), [saving, setSaving] = useState(false), [notice, setNotice, feedbackType] = useFeedback();
   const lock = useRef(false);
   const handledRenewalId = useRef(null);
   const refresh = async () => {
@@ -90,7 +92,7 @@ export default function ContractManager({ language = 'en', initialRenewalContrac
       if(!resolved.contract_data.device_type)throw new Error('Device model could not be verified. Check this IMEI in inventory.');
       const saved = await saveContract(resolved, mode, parent);
       await refresh(); await refreshReferences(); open(saved, 'view');
-      setNotice(ui("Contract saved successfully."));
+      setNotice(ui("Contract saved successfully."), 'success');
     } catch (error) { setNotice(error.message?.startsWith('QR_') ? qrError(error, language) : ui(error.message)); }
     finally { lock.current = false; setSaving(false); }
   };
@@ -134,7 +136,7 @@ export default function ContractManager({ language = 'en', initialRenewalContrac
       </table>{loading ? <p className="p-6 text-center">{ui("در حال بارگذاری...")}</p> : !filtered.length && <p className="p-6 text-center">{ui("قراردادی یافت نشد.")}</p>}</div>
       <button className="mt-3 text-sm text-blue-700" onClick={refresh} disabled={loading}>{ui("تازه‌سازی / Refresh")}</button>
     </section>
-    {notice && <p role="status" className="my-4 rounded-lg border border-orange-200 bg-orange-50 p-4">{notice}</p>}
+    {notice && <Feedback type={feedbackType} className="my-4 rounded-lg border p-4">{notice}</Feedback>}
     <div ref={editorRef} tabIndex={-1} className="my-4 flex flex-wrap items-center gap-3 outline-none">
       <strong>{mode === 'view' ? ui("مشاهده قرارداد") : mode === 'edit' ? ui("ویرایش") : mode === 'renewal' ? ui("تمدید قرارداد") : ui("قرارداد جدید")}{parent && ` — ${parent.contract_number}`}</strong>
       {mode !== 'view' && <button className="primary-button disabled:opacity-50" disabled={saving || downloading} onClick={save}>{saving ? ui("در حال ذخیره...") : ui("ذخیره قرارداد / Save contract")}</button>}

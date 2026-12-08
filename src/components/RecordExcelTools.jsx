@@ -32,7 +32,7 @@ export default function RecordExcelTools({ kind, records, branches = [], technic
     try {
       const {error} = await supabase.from(kind === 'branch' ? 'branches' : 'expenses').insert(kind==='expense'?preview.map(row=>({...row,account_id:accountId})):preview)
       if (error) throw error
-      setMessage(`${preview.length} ${t.recordsImported}`); setPreview(null); await reload()
+      setMessage(`${preview.length} ${t.recordsImported}`, 'success'); setPreview(null); await reload()
     } catch(error) { setError(accountError(error.message,t.language));setMessage(accountError(error.message,t.language)) }
     finally { lock.current=false; setBusy(false) }
   }
