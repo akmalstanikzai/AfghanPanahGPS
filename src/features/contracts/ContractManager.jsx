@@ -1,5 +1,6 @@
 import useFeedback from '../../lib/useFeedback'
 import Feedback from '../../components/Feedback'
+import ContractAttachments from './ContractAttachments'
 import { qrError } from '../../lib/qrText';
 import ContractQrField from '../qr/ContractQrField';
 import { withInventoryDevice } from '../../lib/contractDevice';
@@ -24,6 +25,8 @@ export default function ContractManager({ language = 'en', initialRenewalContrac
   const editorRef = useRef(null);
   const [payments, setPayments] = useState([]);
   const [downloading, setDownloading] = useState(false);
+  const [attachmentsBusy, setAttachmentsBusy] = useState(false);
+  const [attachmentDraft, setAttachmentDraft] = useState(0);
   const downloadLock = useRef(false);
   const showEditor = () => requestAnimationFrame(() => { editorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); editorRef.current?.focus({ preventScroll: true }); });
   const [records, setRecords] = useState([]), [query, setQuery] = useState('');
@@ -56,7 +59,8 @@ export default function ContractManager({ language = 'en', initialRenewalContrac
     setReferences(loaded);return loaded;
   };
   useEffect(() => { refresh(); refreshReferences(); window.addEventListener('focus', refreshReferences); return () => window.removeEventListener('focus', refreshReferences); }, []);
-  const open = (record, action, scroll = true) => {
+  const open = (record, action, scroll = true, preserveAttachments = false) => {
+    if (!preserveAttachments) setAttachmentDraft(value => value + 1);
     if (scroll) showEditor();
     setParent(record); setMode(action); setNotice('');
     setContract({ ...record, contract_number: action !== 'renewal' ? record.contract_number : '',
@@ -91,7 +95,7 @@ export default function ContractManager({ language = 'en', initialRenewalContrac
       const resolved=withInventoryDevice(contract,loaded.devices);
       if(!resolved.contract_data.device_type)throw new Error('Device model could not be verified. Check this IMEI in inventory.');
       const saved = await saveContract(resolved, mode, parent);
-      await refresh(); await refreshReferences(); open(saved, 'view');
+      await refresh(); await refreshReferences(); open(saved, 'view', true, true);
       setNotice(ui("Contract saved successfully."), 'success');
     } catch (error) { setNotice(error.message?.startsWith('QR_') ? qrError(error, language) : ui(error.message)); }
     finally { lock.current = false; setSaving(false); }
@@ -117,7 +121,7 @@ export default function ContractManager({ language = 'en', initialRenewalContrac
     <section className="rounded-xl border bg-white p-5 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-bold">{ui("همه قراردادها / All contracts")} ({records.length})</h1>
-        <button className="primary-button" disabled={saving || downloading} onClick={() => { setContract(blank()); setMode('new'); setParent(null); setNotice(''); showEditor(); }}>{ui("قرارداد جدید / New contract")}</button>
+        <button className="primary-button" disabled={saving || downloading || attachmentsBusy} onClick={() => { setAttachmentDraft(value => value + 1); setContract(blank()); setMode('new'); setParent(null); setNotice(''); showEditor(); }}>{ui("قرارداد جدید / New contract")}</button>
       </div>
       <label className="mt-4 block text-sm font-semibold">{ui("جستجوی مشتری و قرارداد / Search customer or contract")}<input type="search" className="input mt-2 px-4" value={query} onChange={e => setQuery(e.target.value)} placeholder={ui("نام، تماس، تذکره، پلیت یا نمبر قرارداد")} />
       </label>
@@ -131,7 +135,7 @@ export default function ContractManager({ language = 'en', initialRenewalContrac
           <td className="p-3">{formatSolarHijri(record.starts_on)}<br />{formatSolarHijri(record.expires_on)}</td>
           <td className="p-3">{record.contract_data.history_action === 'edit' ? ui("ویرایش") : record.contract_data.contract_type === 'renewal' || record.parent_contract_id ? ui("تمدید") : ui("جدید")}</td>
           <td className="p-3">{records.find(item => item.id === record.parent_contract_id)?.contract_number || '—'}</td>
-          <td className="p-3">{ui(record.finance_active === false ? "Previous version" : summaryFor(record).status)}</td><td className="p-3"><div className="flex gap-2">{[['view', ui("مشاهده")], ['edit', ui("ویرایش")], ['renewal', ui("تمدید")]].map(([action, label]) => <button disabled={saving || downloading} className="secondary-button whitespace-nowrap" key={action} onClick={() => open(record, action)}>{label}</button>)}<button disabled={saving || downloading} className="secondary-button whitespace-nowrap" onClick={() => download(record)}>{downloading ? ui("در حال ایجاد فایل...") : ui("دریافت PDF")}</button></div></td>
+          <td className="p-3">{ui(record.finance_active === false ? "Previous version" : summaryFor(record).status)}</td><td className="p-3"><div className="flex gap-2">{[['view', ui("مشاهده")], ['edit', ui("ویرایش")], ['renewal', ui("تمدید")]].map(([action, label]) => <button disabled={saving || downloading || attachmentsBusy} className="secondary-button whitespace-nowrap" key={action} onClick={() => open(record, action)}>{label}</button>)}<button disabled={saving || downloading || attachmentsBusy} className="secondary-button whitespace-nowrap" onClick={() => download(record)}>{downloading ? ui("در حال ایجاد فایل...") : ui("دریافت PDF")}</button></div></td>
         </tr>)}</tbody>
       </table>{loading ? <p className="p-6 text-center">{ui("در حال بارگذاری...")}</p> : !filtered.length && <p className="p-6 text-center">{ui("قراردادی یافت نشد.")}</p>}</div>
       <button className="mt-3 text-sm text-blue-700" onClick={refresh} disabled={loading}>{ui("تازه‌سازی / Refresh")}</button>
@@ -139,10 +143,10 @@ export default function ContractManager({ language = 'en', initialRenewalContrac
     {notice && <Feedback type={feedbackType} className="my-4 rounded-lg border p-4">{notice}</Feedback>}
     <div ref={editorRef} tabIndex={-1} className="my-4 flex flex-wrap items-center gap-3 outline-none">
       <strong>{mode === 'view' ? ui("مشاهده قرارداد") : mode === 'edit' ? ui("ویرایش") : mode === 'renewal' ? ui("تمدید قرارداد") : ui("قرارداد جدید")}{parent && ` — ${parent.contract_number}`}</strong>
-      {mode !== 'view' && <button className="primary-button disabled:opacity-50" disabled={saving || downloading} onClick={save}>{saving ? ui("در حال ذخیره...") : ui("ذخیره قرارداد / Save contract")}</button>}
+      {mode !== 'view' && <button className="primary-button disabled:opacity-50" disabled={saving || downloading || attachmentsBusy} onClick={save}>{saving ? ui("در حال ذخیره...") : ui("ذخیره قرارداد / Save contract")}</button>}
       {mode !== 'view' && <span className="text-sm text-slate-500">{ui("قبل از دریافت PDF قرارداد را ذخیره کنید.")}</span>}
     </div>
-    <ContractFinanceFields contract={contract} setContract={setContract} readOnly={mode === 'view' || saving || downloading} mode={mode} records={payments} savedSummary={summaryFor(contract)} language={language} />
-    <ContractPage qrField={<ContractQrField contract={contract} setContract={setContract} references={references} language={language} readOnly={mode === 'view' || saving || downloading} mode={mode} parentId={mode === 'renewal' ? parent?.id : contract.parent_contract_id}/>} uiLanguage={language} contract={contract} setContract={setContract} references={references} readOnly={mode === 'view' || saving || downloading} saved={mode === 'view'} />
+    <ContractFinanceFields contract={contract} setContract={setContract} readOnly={mode === 'view' || saving || downloading || attachmentsBusy} mode={mode} records={payments} savedSummary={summaryFor(contract)} language={language} />
+    <ContractPage attachmentField={<><ContractAttachments key={attachmentDraft} contractId={mode === 'renewal' ? null : contract.id} language={language} disabled={saving || downloading || attachmentsBusy} onBusyChange={setAttachmentsBusy} />{mode !== 'view' && <div className="mb-5 flex justify-end"><button type="button" className="primary-button min-h-11 disabled:opacity-50" disabled={saving || downloading || attachmentsBusy} onClick={save}>{saving ? ui("در حال ذخیره...") : ui("ذخیره قرارداد / Save contract")}</button></div>}</>} qrField={<ContractQrField contract={contract} setContract={setContract} references={references} language={language} readOnly={mode === 'view' || saving || downloading || attachmentsBusy} mode={mode} parentId={mode === 'renewal' ? parent?.id : contract.parent_contract_id}/>} uiLanguage={language} contract={contract} setContract={setContract} references={references} readOnly={mode === 'view' || saving || downloading || attachmentsBusy} saved={mode === 'view'} />
   </div>;
 }

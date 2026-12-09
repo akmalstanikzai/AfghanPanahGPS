@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Brand from '../../components/Brand'
+import ContractAttachments from '../contracts/ContractAttachments'
 import { QR_NUMBER_PATTERN } from '../../lib/qrCodes'
 import { lookupQrContract } from '../../lib/publicQrClient'
 import { publicQrText } from '../../lib/publicQrText'
@@ -80,6 +81,7 @@ export function VerificationView({ number, valid = true, language = 'fa', setLan
             [q.ownerName,d.owner?.name,UserRound], [`${q.phone} · ${q.owner}`,d.owner?.phone,Phone,true], [q.nid,d.owner?.nid,Hash,true], [`${q.address} · ${q.owner}`,d.owner?.address,MapPin],
           ]}/>
         </div>
+        <ContractAttachments key={`${number}:${d.contract_number}`} qrNumber={number} contractNumber={d.contract_number} language={language} />
         <footer className="verification-footer"><ShieldCheck size={17} aria-hidden="true"/><span>{q.asOf}: <time dateTime={d.as_of}>{date(d.as_of)}</time></span></footer>
       </>}
     </div>

@@ -1,5 +1,12 @@
 # RouteCore GPS Management
 
+## Contract document attachments
+
+Contracts support Driving license, Card, Notebook, Driver's picture, and Car
+registration files in the private `sahilgps` R2 bucket. Documents appear on the
+public QR scan page and stay out of contract printing/PDFs. Complete the backend
+setup in [Contract attachments and R2](docs/contract-attachments-r2.md) before use.
+
 ## Start locally
 
 1. Add your Supabase URL and publishable key to the single `.env` file.

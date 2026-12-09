@@ -32,6 +32,7 @@
 .contract-document .contract-banner { display: flex; align-items: center; gap: 12px; min-height: 34px; }
 .contract-document td { vertical-align: middle; overflow-wrap: anywhere; }
 @media print {
+  .contract-attachments { display: none !important; }
   @page { size: A4 landscape; margin: 4mm; }
   body * { visibility: hidden; }
   .contract-print-host, .contract-print-host * { visibility: visible; }

@@ -55,7 +55,7 @@ export const INITIAL_CONTRACT = {
   },
 };
 
-export function ContractPage({ contract, setContract, references = { owners: [], technicians: [], companies: [] }, readOnly = false, saved = false, uiLanguage = 'en', qrField = null }) {
+export function ContractPage({ contract, setContract, references = { owners: [], technicians: [], companies: [] }, readOnly = false, saved = false, uiLanguage = 'en', qrField = null, attachmentField = null }) {
   const ui = contractUi(uiLanguage);
   const language = contract.language;
   const [isPrinting, setIsPrinting] = useState(false);
@@ -488,6 +488,7 @@ export function ContractPage({ contract, setContract, references = { owners: [],
           </div>
         </div>
       </fieldset>
+      {attachmentField}
         {/* Bottom Big Button */}
         <div className="text-center pb-8 pt-2">
           <button
