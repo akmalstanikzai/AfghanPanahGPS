@@ -74,8 +74,10 @@ size, user identity, and contract ownership and generates unique object keys.
 Categories: Driving license, Card, Notebook, Driver's picture, Car registration.
 Card and Notebook intentionally retain these English labels in all languages.
 
-The QR scan page displays image previews and links to PDFs without requiring
-login, as requested. Anyone who obtains the QR number/link can view the files.
+The QR scan page displays image previews and opens images and PDFs in an on-page
+viewer without requiring login. Close the viewer or press Escape to return to
+the details; document clicks do not navigate to R2 or open another tab.
+Anyone who obtains the QR number/link can view the files.
 Signed links expire after five minutes; the gallery refreshes every minute and
 when the browser regains focus. Refresh documents renews them manually.
 Already downloaded copies cannot be revoked by removing an attachment.

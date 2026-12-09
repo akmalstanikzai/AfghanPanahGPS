@@ -15,6 +15,8 @@ const labels = {
   renewal: ['Documents belong to each contract term. Attach documents to the renewal after saving it.', 'اسناد مربوط به هر دوره قرارداد است. پس از ذخیره تمدید، اسناد آن را ضمیمه کنید.', 'اسناد د قرارداد له هرې دورې سره تړلي دي. د تمدید له خوندي کولو وروسته اسناد ورسره ونښلوئ.'],
   add: ['Attach files', 'ضمیمه فایل‌ها', 'فایلونه نښلول'],
   open: ['View document', 'مشاهده سند', 'سند کتل'],
+  close: ['Close', 'بستن', 'تړل'],
+  previewFailed: ['Unable to display this document. Close the viewer and refresh documents to try again.', 'نمایش سند ممکن نشد. پنجره را ببندید و اسناد را تازه‌سازی کنید.', 'سند نه ښودل کېږي. کړکۍ وتړئ او اسناد تازه کړئ.'],
   remove: ['Remove', 'حذف', 'لرې کول'],
   confirmRemove: ['Remove this document?', 'این سند حذف شود؟', 'دا سند لرې شي؟'],
   cancel: ['Cancel', 'انصراف', 'لغوه کول'],

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { FileText, Paperclip, ExternalLink, Trash2, UploadCloud } from 'lucide-react'
+import { FileText, Paperclip, Eye, Trash2, UploadCloud } from 'lucide-react'
+import AttachmentViewer from './AttachmentViewer'
 import { attachmentCategories, attachmentAccept, attachmentMaxBytes, attachmentRequest, uploadContractAttachment } from '../../lib/contractAttachments'
 import { attachmentText } from '../../lib/attachmentText'
 
@@ -26,6 +27,8 @@ export default function ContractAttachments({ contractId, language = 'en', disab
   const [revision, setRevision] = useState(0)
   const [removing, setRemoving] = useState(null)
   const [pending, setPending] = useState([])
+  const [viewingId, setViewingId] = useState(null)
+  const viewing = files.find(file => file.id === viewingId)
   const lock = useRef(false)
   useEffect(() => () => onBusyChange?.(false), [onBusyChange])
   // A saved ID becomes available after creating either a contract or a renewal.
@@ -133,11 +136,11 @@ export default function ContractAttachments({ contractId, language = 'en', disab
               <button type="button" disabled={disabled || Boolean(busy)} className="mt-2 min-h-11 rounded-lg px-3 text-sm text-red-700 hover:bg-red-50 disabled:opacity-50" aria-label={`${t.remove} ${item.file.name}`} onClick={() => setPending(previous => previous.filter(file => file.id !== item.id))}>{t.remove}</button>
             </div>)}
             <ul className="space-y-4">{documents.map(file => <li key={file.id} className="mt-3 min-w-0">
-              {file.content_type.startsWith('image/') ? <a href={file.url} target="_blank" rel="noopener noreferrer" className="block rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"><img src={file.url} alt={`${t[category]} — ${file.file_name}`} loading="lazy" className="h-40 w-full rounded-lg border bg-slate-50 object-contain" /></a> : <div className="flex h-24 items-center justify-center rounded-lg bg-slate-50"><FileText size={32} aria-hidden="true"/><span className="ms-2 text-sm">PDF</span></div>}
+              {file.content_type.startsWith('image/') ? <button type="button" onClick={() => setViewingId(file.id)} aria-label={`${t.open}: ${file.file_name}`} className="block w-full rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"><img src={file.url} alt={`${t[category]} — ${file.file_name}`} loading="lazy" className="h-40 w-full rounded-lg border bg-slate-50 object-contain" /></button> : <button type="button" onClick={() => setViewingId(file.id)} aria-label={`${t.open}: ${file.file_name}`} className="mt-3 flex h-24 w-full items-center justify-center rounded-lg bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"><FileText size={32} aria-hidden="true"/><span className="ms-2 text-sm">PDF</span></button>}
               <p className="mt-2 break-words text-sm [overflow-wrap:anywhere]"><bdi>{file.file_name}</bdi></p>
               <p className="mt-1 text-xs text-slate-500" dir="ltr">{(file.size_bytes / 1024 / 1024).toFixed(2)} MB</p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
-                <a href={file.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 text-sm font-semibold hover:bg-slate-50"><ExternalLink size={16} aria-hidden="true"/>{t.open}</a>
+                <button type="button" onClick={() => setViewingId(file.id)} className="inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 text-sm font-semibold hover:bg-slate-50"><Eye size={16} aria-hidden="true"/>{t.open}</button>
                 {!publicAccess && <button type="button" disabled={disabled || Boolean(busy)} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm text-red-700 hover:bg-red-50 disabled:opacity-50" aria-label={`${t.remove} ${file.file_name}`} onClick={() => setRemoving(file.id)}><Trash2 size={16} aria-hidden="true"/>{t.remove}</button>}
               </div>
               {!publicAccess && removing === file.id && <div className="mt-2 rounded-lg border border-red-200 bg-red-50 p-3"><p className="text-sm">{t.confirmRemove}</p><div className="mt-2 flex flex-wrap gap-2"><button type="button" disabled={Boolean(busy)} className="secondary-button min-h-11 text-red-700" onClick={() => remove(file)}>{busy === file.id ? t.removing : t.remove}</button><button type="button" disabled={Boolean(busy)} className="secondary-button min-h-11" onClick={() => setRemoving(null)}>{t.cancel}</button></div></div>}
@@ -146,5 +149,6 @@ export default function ContractAttachments({ contractId, language = 'en', disab
         })}
       </div>
       {publicAccess && !loading && !loadError && !files.length && <p className="mt-3 text-sm text-slate-500">{t.empty}</p>}
+      {viewing && <AttachmentViewer key={viewing.id} file={viewing} language={language} onClose={() => setViewingId(null)} />}
   </section>
 }
