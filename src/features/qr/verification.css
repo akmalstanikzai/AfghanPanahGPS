@@ -5,7 +5,7 @@
   --verification-line: #edf0f3;
   min-height: 100vh;
   padding: 14px 12px 32px;
-  background: #e4ebf3;
+  background: #edf2f7;
   color: var(--verification-ink);
   font-family: Tahoma, Arial, sans-serif;
   line-height: 1.7;
@@ -19,15 +19,15 @@
 .verification-header h1 { margin: 0; font-size: clamp(26px, 5vw, 34px); font-weight: 800; }
 .verification-header > p { margin: 6px 0 12px; color: #4b5563; font-size: 14px; font-weight: 600; }
 .verification-official { display: flex; justify-content: center; align-items: center; gap: 8px; color: var(--verification-blue); font-size: 14px; font-weight: 700; }
-.verification-summary { position: relative; isolation: isolate; overflow: hidden; margin-bottom: 18px; padding: 20px 18px; border-radius: 23px; background: linear-gradient(125deg,#08664f,#009471); color: #fff; box-shadow: 0 18px 28px -24px #243e48; }
+.verification-summary { position: relative; isolation: isolate; overflow: hidden; margin-bottom: 18px; padding: 20px 18px; border: 1px solid #31566c; border-radius: 23px; background: linear-gradient(125deg,#142b46,#234c65); color: #fff; box-shadow: 0 18px 28px -24px #243e48; }
 .verification-summary::before { content: ''; position: absolute; z-index: -1; width: 310px; height: 310px; left: -150px; top: -210px; background: #ffffff12; border-radius: 50%; }
 .verification-summary--expired,.verification-summary--inactive { background: linear-gradient(125deg,#8f2635,#bc3d4d); }
 .verification-summary--pending { background: linear-gradient(125deg,#805016,#9a641b); }
 .verification-summary-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.verification-status { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border: 1px solid #ffffff4d; border-radius: 99px; background: #ffffff18; font-size: 13px; font-weight: 700; }
+.verification-status { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border: 1px solid #ffffff4d; border-radius: 10px; background: #ffffff18; font-size: 13px; font-weight: 700; }
 .verification-status svg { flex-shrink: 0; }
 .verification-code { flex-shrink: 0; min-width: 108px; padding: 7px 11px; border: 1px solid #ffffff4d; border-radius: 14px; background: #ffffff15; }
-.verification-code > span { display: block; font-size: 11px; color: #e0f5ed; }
+.verification-code > span { display: block; font-size: 11px; color: #e1eaf3; }
 .verification-code bdi { display: block; font: 700 20px/1.6 ui-monospace,monospace; letter-spacing: 3px; }
 .verification-owner { margin: 19px 0 10px; font-size: 27px; font-weight: 800; overflow-wrap: anywhere; }
 .verification-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 17px; }
@@ -38,16 +38,22 @@
 .verification-contract bdi { font: 700 17px ui-monospace,monospace; }
 .verification-metrics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 0; }
 .verification-metrics > div { padding: 12px 14px; border: 1px solid #ffffff42; border-radius: 16px; background: #ffffff12; }
-.verification-metrics dt { font-size: 12px; font-weight: 600; color: #e0f5ed; }
+.verification-metrics dt { font-size: 12px; font-weight: 600; color: #e1eaf3; }
 .verification-metrics dd { margin: 4px 0 0; }
 .verification-metrics strong { font-size: 28px; line-height: 1.4; }
-.verification-metrics dd > span { font-size: 13px; color: #e0f5ed; }
+.verification-metrics dd > span { font-size: 13px; color: #e1eaf3; }
 .verification-metrics p { margin: 4px 0 0; font-size: 11px; }
-.verification-timeline { margin-top: 19px; }
-.verification-dates { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 9px; font-size: 12px; font-weight: 600; color: #e0f5ed; }
-.verification-progress { height: 8px; overflow: hidden; border-radius: 9px; background: #002f345c; }
-.verification-progress > span { display: block; height: 100%; min-width: 0; border-radius: inherit; background: #d4f2e8; }
-.verification-timeline > p { margin: 8px 0 0; font-size: 12px; font-weight: 600; color: #e0f5ed; }
+.verification-timeline { margin-top: 20px; padding-top: 18px; border-top: 1px solid #ffffff30; }
+.verification-progress-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 12px; color: #e1eaf3; }
+.verification-progress-heading strong { color: #fff; font-size: 18px; }
+.verification-summary--active .verification-status { color: #c8fff1; border-color: #5eead46b; background: #0d756c66; }
+.verification-dates { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; margin-bottom: 0; font-size: 12px; font-weight: 600; color: #e1eaf3; }
+.verification-dates > span { display: grid; gap: 2px; }
+.verification-dates > span:last-child { text-align: end; }
+.verification-dates > span > span { color: #c0d0df; font-size: 11px; }
+.verification-progress { height: 14px; padding: 3px; overflow: hidden; border: 1px solid #ffffff30; border-radius: 99px; background: #0b1c30; }
+.verification-progress > span { display: block; height: 100%; min-width: 0; border-radius: inherit; background: linear-gradient(90deg,#22b8ab,#a5f3df); box-shadow: 0 0 10px #5eead433; }
+.verification-timeline > p { margin: 8px 0 0; font-size: 12px; font-weight: 600; color: #e1eaf3; }
 .verification-details { display: grid; gap: 16px; }
 .verification-card { padding: 20px 17px 15px; border: 1px solid #ffffff; border-radius: 22px; background: #fff; }
 .verification-card > header { display: flex; align-items: center; gap: 11px; padding-bottom: 17px; border-bottom: 1px solid var(--verification-line); }
@@ -100,7 +106,7 @@
 .verification-office span { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
 .verification-office svg { flex-shrink: 0; margin-top: 4px; }
 .verification-balance { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; padding: 13px 14px; border: 1px solid #ffffff42; border-radius: 16px; background: #ffffff18; }
-.verification-balance > span { color: #e0f5ed; font-size: 13px; }
+.verification-balance > span { color: #e1eaf3; font-size: 13px; }
 .verification-balance strong { font-size: 22px; font-weight: 800; }
 .verification-balance small { font-size: 12px; font-weight: 600; }
 @media (min-width: 640px) { .verification-balance { padding: 16px 20px; } .verification-balance strong { font-size: 29px; } }

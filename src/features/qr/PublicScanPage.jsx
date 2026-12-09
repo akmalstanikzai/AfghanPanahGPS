@@ -64,7 +64,7 @@ export function VerificationView({ number, valid = true, language = 'fa', setLan
           {typeof d.remaining_balance === 'number' && Number.isFinite(d.remaining_balance) && <div className="verification-balance"><span>{q.balance}</span><strong>{d.remaining_balance === 0 ? q.settled : <>{localized(d.remaining_balance)} <small>{q.afn}</small></>}</strong></div>}
           <div className="verification-contract"><span>{q.contract}</span><bdi>{d.contract_number}</bdi></div>
           <dl className="verification-metrics"><div><dt>{q.remaining}</dt><dd><strong>{localized(d.remaining_days)}</strong> <span>{q.days}</span></dd>{state === 'active' && d.remaining_days === 0 && <p>{q.expiresToday}</p>}</div><div><dt>{q.duration}</dt><dd><strong>{localized(timeline.duration)}</strong> <span>{q[timeline.unit]}</span></dd></div></dl>
-          <div className="verification-timeline"><div className="verification-dates"><span><span className="sr-only">{q.starts}: </span><time dateTime={d.starts_on}>{date(d.starts_on)}</time></span><span><span className="sr-only">{q.expires}: </span><time dateTime={d.expires_on}>{date(d.expires_on)}</time></span></div><div className="verification-progress" role="progressbar" aria-label={q.duration} aria-valuemin={0} aria-valuemax={100} aria-valuenow={timeline.percent}><span style={{width:`${timeline.percent}%`}}/></div><p>{percent(timeline.percent)} {q.elapsed}</p></div>
+          <div className="verification-timeline"><div className="verification-progress-heading"><span>{q.duration}</span><strong>{percent(timeline.percent)}</strong></div><div className="verification-progress" role="progressbar" aria-label={q.duration} aria-valuemin={0} aria-valuemax={100} aria-valuenow={timeline.percent}><span style={{width:`${timeline.percent}%`}}/></div><div className="verification-dates"><span><span>{q.starts}</span><time dateTime={d.starts_on}>{date(d.starts_on)}</time></span><span><span>{q.expires}</span><time dateTime={d.expires_on}>{date(d.expires_on)}</time></span></div><p>{percent(timeline.percent)} {q.elapsed}</p></div>
         </section>
         <div className="verification-details">
           <DetailCard title={q.vehicleHeading} subtitle={q.registered} icon={Truck} rows={[
@@ -73,7 +73,7 @@ export function VerificationView({ number, valid = true, language = 'fa', setLan
             [q.capacity,d.vehicle?.capacity,UserRound], [q.chassis_number,d.vehicle?.chassis_number,Tag,true],
           ]}/>
           <DetailCard title={q.partiesDeviceHeading} subtitle={q.registered} icon={Crosshair} rows={[
-            [q.imei,d.device?.imei,Crosshair,true], [q.deviceModel,d.device?.model,Info], [q.gpsSim,d.device?.sim_number,Phone,true],
+            [q.deviceModel,d.device?.model,Info],
             [q.companyName,d.company?.name,Truck], [q.companyOwner,d.company?.owner,UserRound],
             [`${q.phone} · ${q.company}`,d.company?.phone,Phone,true], [`${q.address} · ${q.company}`,d.company?.address,MapPin],
             [q.driverName,d.driver?.name,UserRound], [`${q.phone} · ${q.driver}`,d.driver?.phone,Phone,true], [q.route,d.driver?.route,Route], [q.terminal,d.driver?.terminal,Building2],
