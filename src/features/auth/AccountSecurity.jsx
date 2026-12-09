@@ -1,10 +1,11 @@
+import usePopupState from '../../lib/usePopupState'
 import { changeAccount, recoveryUrl } from '../../lib/accountSecurity'
 import { useRef, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 export const securityText=(language,en,fa,ps)=>({en,fa,ps}[language]||en)
 export default function AccountSecurity({user,language,mode='settings',onClose}){
  const tr=(en,fa,ps)=>securityText(language,en,fa,ps)
- const [email,setEmail]=useState(''),[current,setCurrent]=useState(''),[password,setPassword]=useState(''),[confirm,setConfirm]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('')
+ const [email,setEmail]=useState(''),[current,setCurrent]=useState(''),[password,setPassword]=useState(''),[confirm,setConfirm]=useState(''),[busy,setBusy]=useState(false),[error,setError]=usePopupState(),[notice,setNotice]=usePopupState('success')
  const lock=useRef(false),forgot=mode==='forgot',recovery=mode==='recovery'
  async function submit(event,action){
   event.preventDefault();if(lock.current||!supabase)return

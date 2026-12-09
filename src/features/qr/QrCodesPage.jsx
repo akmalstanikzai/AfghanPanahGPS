@@ -1,3 +1,4 @@
+import usePopupState from '../../lib/usePopupState'
 import { kabulToday } from '../../lib/contractNotifications'
 import { useRef, useState } from 'react'
 import { Printer, QrCode } from 'lucide-react'
@@ -10,8 +11,8 @@ export default function QrCodesPage({ language = 'en' }) {
   const inventory = useQrInventory()
   const q = qrText(language)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const [error, setError] = usePopupState()
+  const [notice, setNotice] = usePopupState('success')
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('all')
   const [returning,setReturning]=useState(null)

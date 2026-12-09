@@ -1,3 +1,4 @@
+import usePopupState from '../../lib/usePopupState'
 import { useRef, useState } from 'react'
 import { qrText, qrError } from '../../lib/qrText'
 import { kabulToday } from '../../lib/contractNotifications'
@@ -8,7 +9,7 @@ export default function QrAssignmentForm({ inventory, language, technicianId = '
   const [selected, setSelected] = useState([])
   const [date, setDate] = useState(kabulToday)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = usePopupState()
   const lock = useRef(false)
   const dialog = useRef(null)
   async function submit(event) {

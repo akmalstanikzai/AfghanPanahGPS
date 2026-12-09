@@ -1,3 +1,4 @@
+import usePopupState from '../../lib/usePopupState'
 import {useEffect,useRef,useState} from 'react'
 import {supabase} from '../../lib/supabase'
 import {allRows} from '../../lib/allRows'
@@ -5,7 +6,7 @@ import {accountText,accountError} from '../../lib/accountText'
 const today=()=>new Date().toISOString().slice(0,10)
 const fields={cash:['account_name','branch_id','responsible_employee_id','currency','opening_balance','description','status'],bank:['account_name','bank_name','holder_name','account_number','iban','currency','opening_balance','contact_number','description','status'],sarafi:['account_name','sarafi_name','saraf_name','contact_number','address','currency','opening_balance','description','status']}
 export default function AccountsPage({t}){
- const s=accountText(t.language),[accounts,setAccounts]=useState([]),[history,setHistory]=useState([]),[branches,setBranches]=useState([]),[employees,setEmployees]=useState([]),[tab,setTab]=useState('cash'),[form,setForm]=useState(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true);const lock=useRef(false),request=useRef(null);
+ const s=accountText(t.language),[accounts,setAccounts]=useState([]),[history,setHistory]=useState([]),[branches,setBranches]=useState([]),[employees,setEmployees]=useState([]),[tab,setTab]=useState('cash'),[form,setForm]=useState(null),[error,setError]=usePopupState(),[notice,setNotice]=usePopupState('success'),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true);const lock=useRef(false),request=useRef(null);
  async function load(){setLoading(true);try{const results=await Promise.all(['money_account_balances','money_transfers','branches','employees'].map(table=>allRows(supabase.from(table).select('*'))));const failed=results.find(r=>r.error);if(failed)throw failed.error;setAccounts(results[0].data);setHistory(results[1].data.sort((a,b)=>b.created_at.localeCompare(a.created_at)));setBranches(results[2].data);setEmployees(results[3].data)}catch(e){setError(accountError(e.message,t.language))}finally{setLoading(false)}}
  useEffect(()=>{load()},[]);
  const money=a=>`${Number(a.balance).toLocaleString()} ${a.currency}`;

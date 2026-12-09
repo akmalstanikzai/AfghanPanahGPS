@@ -1,3 +1,4 @@
+import usePopupState from './lib/usePopupState'
 import QrCodesPage from './features/qr/QrCodesPage'
 import AccountSecurity from './features/auth/AccountSecurity'
 import AccountsPage from './features/accounts/AccountsPage'
@@ -26,7 +27,7 @@ export default function App() {
   const [authReady,setAuthReady]=useState(false)
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = usePopupState()
   const [language, setLanguage] = useState(() => localStorage.getItem('routecore-language') || 'en')
   const t = translate(language)
 

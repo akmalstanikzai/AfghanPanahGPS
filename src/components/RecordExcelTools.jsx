@@ -1,3 +1,4 @@
+import usePopupState from '../lib/usePopupState'
 import AccountSelect from './AccountSelect'
 import {accountText,accountError} from '../lib/accountText'
 import { expenseWorkbookBuffer } from '../lib/expenseExcel'
@@ -6,7 +7,7 @@ import * as XLSX from 'xlsx'
 import { supabase } from '../lib/supabase'
 import { recordsWorkbook, parseRecordRows } from '../lib/recordsSpreadsheet'
 export default function RecordExcelTools({ kind, records, branches = [], technicians = [], employees = [], t, reload, setMessage }) {
-  const [accountId,setAccountId]=useState(''),[error,setError]=useState('');
+  const [accountId,setAccountId]=useState(''),[error,setError]=usePopupState();
   const [preview,setPreview] = useState(null), [busy,setBusy] = useState(false), lock = useRef(false)
   const download = async template => {
     try {

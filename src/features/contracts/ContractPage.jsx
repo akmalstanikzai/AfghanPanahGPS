@@ -1,3 +1,4 @@
+import usePopupState from '../../lib/usePopupState'
 import { withInventoryDevice } from '../../lib/contractDevice';
 import { serviceMonths, serviceFeeLabel } from '../../lib/serviceMonths';
 // D:/Rayan Tech solution/TryGPS/src/features/contracts/ContractPage.jsx
@@ -59,7 +60,7 @@ export function ContractPage({ contract, setContract, references = { owners: [],
   const ui = contractUi(uiLanguage);
   const language = contract.language;
   const [isPrinting, setIsPrinting] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = usePopupState();
   const setLanguage = (value) => setContract(prev => ({ ...prev, language: value }));
   const [isDownloading, setIsDownloading] = useState(false);
   const printableContract = withInventoryDevice(contract, references.devices || []);

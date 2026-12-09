@@ -1,3 +1,5 @@
+import { notifySaved } from '../../lib/notifications'
+import usePopupState from '../../lib/usePopupState'
 import { financeContractLabel, matchesContractSearch } from "./financeSearch";
 import AccountSelect from "../../components/AccountSelect";
 import { accountText, accountError } from "../../lib/accountText";
@@ -10,7 +12,7 @@ function CompanyFinanceList({ groups, records, reload, language = "en", query = 
   const [accountId, setAccountId] = useState("");
   const money = (value) => Number(value || 0).toLocaleString() + " " + financeUi(language)("AFN");
   const f = financeUi(language);
-  const [selected, setSelected] = useState(null), [amount, setAmount] = useState(""), [date, setDate] = useState((/* @__PURE__ */ new Date()).toISOString().slice(0, 10)), [error, setError] = useState(""), [busy, setBusy] = useState(false);
+  const [selected, setSelected] = useState(null), [amount, setAmount] = useState(""), [date, setDate] = useState((/* @__PURE__ */ new Date()).toISOString().slice(0, 10)), [error, setError] = usePopupState(), [busy, setBusy] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
   const selectedBalance = selected ? selectedPaymentRemaining(selected.contracts, selectedIds) : 0;
   const lock = useRef(false), request = useRef(null);
@@ -27,6 +29,7 @@ function CompanyFinanceList({ groups, records, reload, language = "en", query = 
       if (!request.current) request.current = crypto.randomUUID();
       const { error: error2 } = await supabase.rpc("record_company_payments", { company_id: selected.id, selected_contract_ids: selectedIds, payment_amount: Number(amount), payment_date: date, request_id: request.current, payment_account: accountId });
       if (error2) throw error2;
+      notifySaved();
       setSelected(null);
       request.current = null;
       await reload();

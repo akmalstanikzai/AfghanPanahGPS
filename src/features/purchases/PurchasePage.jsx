@@ -1,3 +1,4 @@
+import usePopupState from '../../lib/usePopupState'
 import { useEffect, useRef, useState } from 'react'
 import * as XLSX from 'xlsx'
 import { supabase } from '../../lib/supabase'
@@ -8,7 +9,7 @@ const today = () => new Date(Date.now()-new Date().getTimezoneOffset()*60000).to
 const blank = () => ({purchase_date:today(), vendor_id:'', quantity:1, unit_price:'', other_expenses_per_device:0, payment_method:'cash'})
 const money = value => Number(value || 0).toLocaleString(undefined,{maximumFractionDigits:2})+' AFN'
 export default function PurchasePage({t}) {
- const p=purchaseText(t.language), [rows,setRows]=useState([]), [vendors,setVendors]=useState([]), [loading,setLoading]=useState(true), [busy,setBusy]=useState(false), [error,setError]=useState(''), [notice,setNotice]=useState(''), [open,setOpen]=useState(false), [type,setType]=useState('device'), [form,setForm]=useState(blank), [search,setSearch]=useState(''), [preview,setPreview]=useState(null)
+ const p=purchaseText(t.language), [rows,setRows]=useState([]), [vendors,setVendors]=useState([]), [loading,setLoading]=useState(true), [busy,setBusy]=useState(false), [error,setError]=usePopupState(), [notice,setNotice]=usePopupState('success'), [open,setOpen]=useState(false), [type,setType]=useState('device'), [form,setForm]=useState(blank), [search,setSearch]=useState(''), [preview,setPreview]=useState(null)
  const lock=useRef(false)
  async function load() {
   setLoading(true)

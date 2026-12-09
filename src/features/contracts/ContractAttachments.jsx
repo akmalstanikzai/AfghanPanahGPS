@@ -1,3 +1,5 @@
+import ConfirmDeleteDialog from '../../components/ConfirmDeleteDialog'
+import usePopupState from '../../lib/usePopupState'
 import { useEffect, useRef, useState } from 'react'
 import { FileText, Paperclip, Eye, Trash2, UploadCloud } from 'lucide-react'
 import AttachmentViewer from './AttachmentViewer'
@@ -21,8 +23,8 @@ export default function ContractAttachments({ contractId, language = 'en', disab
   const [files, setFiles] = useState([])
   const [loading, setLoading] = useState(Boolean(contractId || qrNumber))
   const [loadError, setLoadError] = useState('')
-  const [actionError, setActionError] = useState('')
-  const [notice, setNotice] = useState('')
+  const [actionError, setActionError] = usePopupState()
+  const [notice, setNotice] = usePopupState('success')
   const [busy, setBusy] = useState('')
   const [revision, setRevision] = useState(0)
   const [removing, setRemoving] = useState(null)
@@ -141,9 +143,9 @@ export default function ContractAttachments({ contractId, language = 'en', disab
               <p className="mt-1 text-xs text-slate-500" dir="ltr">{(file.size_bytes / 1024 / 1024).toFixed(2)} MB</p></>}
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <button type="button" onClick={() => setViewingId(file.id)} className="inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 text-sm font-semibold hover:bg-slate-50"><Eye size={16} aria-hidden="true"/>{t.open}</button>
-                {!publicAccess && <button type="button" disabled={disabled || Boolean(busy)} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm text-red-700 hover:bg-red-50 disabled:opacity-50" aria-label={`${t.remove} ${file.file_name}`} onClick={() => setRemoving(file.id)}><Trash2 size={16} aria-hidden="true"/>{t.remove}</button>}
+                {!publicAccess && <button type="button" disabled={disabled || Boolean(busy)} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm text-red-700 hover:bg-red-50 disabled:opacity-50" aria-label={`${t.remove} ${file.file_name}`} onClick={() => { setActionError(''); setRemoving(file.id) }}><Trash2 size={16} aria-hidden="true"/>{t.remove}</button>}
               </div>
-              {!publicAccess && removing === file.id && <div className="mt-2 rounded-lg border border-red-200 bg-red-50 p-3"><p className="text-sm">{t.confirmRemove}</p><div className="mt-2 flex flex-wrap gap-2"><button type="button" disabled={Boolean(busy)} className="secondary-button min-h-11 text-red-700" onClick={() => remove(file)}>{busy === file.id ? t.removing : t.remove}</button><button type="button" disabled={Boolean(busy)} className="secondary-button min-h-11" onClick={() => setRemoving(null)}>{t.cancel}</button></div></div>}
+              {!publicAccess && removing === file.id && <ConfirmDeleteDialog language={language} description={t.confirmRemove} busy={Boolean(busy)} onConfirm={() => remove(file)} onCancel={() => setRemoving(null)}><p className="mt-4 break-words rounded-xl bg-slate-50 p-3 text-sm">{file.file_name}</p>{actionError && <p role="alert" className="mt-3 text-sm text-red-700">{actionError}</p>}</ConfirmDeleteDialog>}
             </li>)}</ul>
           </div>
         })}

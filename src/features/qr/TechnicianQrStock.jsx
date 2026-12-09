@@ -1,3 +1,4 @@
+import usePopupState from '../../lib/usePopupState'
 import { useRef, useState } from 'react'
 import { qrError, qrText } from '../../lib/qrText'
 import { kabulToday } from '../../lib/contractNotifications'
@@ -14,8 +15,8 @@ export default function TechnicianQrStock({ inventory, technicianId, branchId, l
   const [returning, setReturning] = useState(null)
   const [date, setDate] = useState(kabulToday)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const [error, setError] = usePopupState()
+  const [notice, setNotice] = usePopupState('success')
   const lock = useRef(false)
   async function submit(event) {
     event.preventDefault()

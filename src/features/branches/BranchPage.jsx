@@ -1,3 +1,4 @@
+import usePopupState from '../../lib/usePopupState'
 import useFeedback from '../../lib/useFeedback'
 import Feedback from '../../components/Feedback'
 import TechnicianReturns from '../../components/TechnicianReturns'
@@ -25,7 +26,7 @@ export default function BranchPage({ t }) {
   const qrInventory=useQrInventory()
   const [branches, setBranches] = useState([]), [devices, setDevices] = useState([]), [sims, setSims] = useState([]), [contracts, setContracts] = useState([]), [finance, setFinance] = useState([])
   const [branchForm, setBranchForm] = useState(branchBlank), [deviceForm, setDeviceForm] = useState(deviceBlank), [simForm, setSimForm] = useState(simBlank), [modal, setModal] = useState(null), [message, setMessage, feedbackType] = useFeedback()
-  const [editingId,setEditingId]=useState(null),[saving,setSaving]=useState(false),[formError,setFormError]=useState('');const saveLock=useRef(false)
+  const [editingId,setEditingId]=useState(null),[saving,setSaving]=useState(false),[formError,setFormError]=usePopupState();const saveLock=useRef(false)
   const editText={en:['Edit branch','Save changes','Branch updated successfully.'],fa:['ویرایش نمایندگی','ذخیره تغییرات','نمایندگی با موفقیت به‌روز شد.'],ps:['څانګه سم کړئ','بدلونونه خوندي کړئ','څانګه په بریالیتوب تازه شوه.']}[t.language] || ['Edit branch','Save changes','Branch updated successfully.']
   function openBranch(branch=null){setEditingId(branch?.id || null);setBranchForm(branch?Object.fromEntries(Object.keys(branchBlank).map(key=>[key,branch[key] ?? ''])):branchBlank);setFormError('');setModal('branch')}
   const load = async () => { if (!supabase) return; const [a, b, c, d, e, td, ts] = await Promise.all([supabase.from('branches').select('*').order('created_at', { ascending: false }), supabase.from('branch_device_assignments').select('*'), supabase.from('branch_sim_assignments').select('*'), supabase.from('contracts').select('*'), supabase.from('finance_records').select('record_type, branch_id, contract_id, amount'), supabase.from('technician_device_assignments').select('*'), supabase.from('technician_sim_assignments').select('*')].map(allRows)); if (!a.error) setBranches(a.data); if (!b.error && !td.error) setDevices([...b.data,...td.data.filter(r=>r.branch_id)]); if (!c.error && !ts.error) setSims([...c.data,...ts.data.filter(r=>r.branch_id)]); if (!d.error) setContracts(d.data); if (!e.error) setFinance(e.data) }
