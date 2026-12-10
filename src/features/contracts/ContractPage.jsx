@@ -1,3 +1,4 @@
+import SearchableSelect from '../../components/SearchableSelect';
 import usePopupState from '../../lib/usePopupState'
 import { withInventoryDevice } from '../../lib/contractDevice';
 import { serviceMonths, serviceFeeLabel } from '../../lib/serviceMonths';
@@ -266,7 +267,10 @@ export function ContractPage({ contract, setContract, references = { owners: [],
               <span className="font-bold text-blue-800 block border-b pb-1">{ui("مالک واسطه")}</span>
               <div>
                 <label className="block font-semibold mb-1">{ui("اسم مالک")}</label>
-                <select disabled={readOnly} value={d.customer_id || ''} onChange={(e) => selectOwner(e.target.value)} className="w-full border p-1.5 rounded-md bg-white"><option value="">{ui("انتخاب مالک / Select owner")}</option>{references.owners.map(owner => <option key={owner.id} value={owner.id}>{owner.full_name} — {owner.phone_number}</option>)}</select>
+                <SearchableSelect disabled={readOnly} value={d.customer_id || ''} onChange={selectOwner}
+                  label={ui("اسم مالک")} placeholder={ui("انتخاب مالک / Select owner")}
+                  emptyText={ui("No matching results.")}
+                  options={references.owners.map(owner => ({ value: owner.id, label: `${owner.full_name} — ${owner.phone_number || ''}` }))} />
               </div>
               <div>
                 <label className="block font-semibold mb-1">{ui("شماره تماس")}</label>
@@ -343,7 +347,10 @@ export function ContractPage({ contract, setContract, references = { owners: [],
               <span className="font-bold text-amber-800 block border-b pb-1">{ui("شرکت ترانسپورتی")}</span>
               <div>
                 <label className="block font-semibold mb-1">{ui("اسم شرکت")}</label>
-                <select disabled={readOnly} value={d.transportation_company_id || ''} onChange={(e) => selectCompany(e.target.value)} className="w-full border p-1.5 rounded-md bg-white"><option value="">{ui("انتخاب شرکت / Select company")}</option>{references.companies.map(company => <option key={company.id} value={company.id}>{company.name}</option>)}</select>
+                <SearchableSelect disabled={readOnly} value={d.transportation_company_id || ''} onChange={selectCompany}
+                  label={ui("اسم شرکت")} placeholder={ui("انتخاب شرکت / Select company")}
+                  emptyText={ui("No matching results.")}
+                  options={references.companies.map(company => ({ value: company.id, label: company.name }))} />
               </div>
               <div>
                 <label className="block font-semibold mb-1">{ui("مسؤل شرکت")}</label>
